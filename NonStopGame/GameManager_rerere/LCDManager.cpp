@@ -23,7 +23,7 @@ extern LiquidCrystal_I2C lcd;
 
 
 // 現在のゲーム数、目標ゲーム数、残り時間を表示
-void showGameStatus(int currentGame, int totalGame, unsigned long elapsed, unsigned long limit){
+void showGameStatus(int currentGameCount, int targetGameCount, unsigned long elapsed, unsigned long limit){
     
     // 制限時間が0の場合、0除算を防止する
     if (limit == 0)
@@ -48,7 +48,7 @@ void showGameStatus(int currentGame, int totalGame, unsigned long elapsed, unsig
     int remainingBar = (int)(remainingRatio * 16.0f);
 
     // ゲーム数表示に変更があった場合だけ1行目を更新する
-    if(currentGame != previousCurrentGame || totalGame != previousTotalGame){
+    if(currentGameCount != previousCurrentGame || targetGameCount != previousTotalGame){
         // 1行目を16文字の空白で上書きする
         lcd.setCursor(0, 0);
         lcd.print("                ");
@@ -57,13 +57,13 @@ void showGameStatus(int currentGame, int totalGame, unsigned long elapsed, unsig
         lcd.setCursor(0, 0);
 
         // 現在ゲーム数 / 全ゲーム数を表示する
-        lcd.print(currentGame);
+        lcd.print(currentGameCount);
         lcd.print("/");
-        lcd.print(totalGame);
+        lcd.print(targetGameCount);
 
         // 今回の値を前回値として保存する
-        previousCurrentGame = currentGame;
-        previousTotalGame = totalGame;
+        previousCurrentGame = currentGameCount;
+        previousTotalGame = targetGameCount;
     }
 
     // 残り時間バーに変更があった場合だけ2行目を更新する

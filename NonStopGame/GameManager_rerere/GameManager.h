@@ -18,8 +18,8 @@
 enum GameState {
     MENU_INIT,
     MENU,
-    GAME_INIT,
     STATE_COUNTDOWN,
+    GAME_INIT,
     STATE_Instruction,
     STATE_MINIGAME,
     STATE_SUCCESS,

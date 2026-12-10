@@ -34,6 +34,8 @@ void showMenuScreen(int menuIndex){
     }
 
     oled.println("START");
+
+    oled.display();// 追記
 }
 
 // 難易度選択画面を表示する
@@ -99,7 +101,7 @@ void showGameCountMenu(int gameCount){
 }
 
 // スピード選択画面を表示する
-void showSpeedMenu(int speedIndex){
+void showSpeedMenu(int currentSpeed){
     oled.clearDisplay();
 
     // テキスト設定
@@ -114,7 +116,7 @@ void showSpeedMenu(int speedIndex){
     oled.setTextSize(TEXTSIZE_MIDDLE);
     oled.setCursor(10, 25);
 
-    switch(speedIndex){
+    switch(currentSpeed){
         case SPEED_SLOW:
             oled.println("SLOW");
             break;
@@ -142,22 +144,41 @@ void showSpeedMenu(int speedIndex){
 
 // カウントダウン表示
 void showCountdown(int count){
+    // Serial.println("countdown start");
     oled.clearDisplay();
     oled.setTextColor(WHITE);
     oled.setTextSize(TEXTSIZE_BIG);
     oled.setCursor(50,20);
-    oled.print(count);
+    unsigned long countdownStart = millis();
+    int countDownNow = count;
+    int countDownPrevious = countDownNow;
+    oled.print(countDownNow);
     oled.display();
+    while (countDownNow > 0)
+    {
+        countDownNow = count - int((millis() - countdownStart)/1000.0);
+        if(countDownNow != countDownPrevious){
+            oled.clearDisplay();
+            oled.setCursor(50,20);
+            oled.print(countDownNow);
+            oled.display();
+            countDownPrevious = countDownNow;
+        }
+    }
+    // Serial.println("countdown end");
 }
 
 // ミニゲーム指示表示
 void showInstruction(const char* instruction){
+    Serial.print("instrucrion show start");
     oled.clearDisplay();
     oled.setTextColor(WHITE);
     oled.setTextSize(TEXTSIZE_MIDDLE);
     oled.setCursor(10, 20);
     oled.println(instruction);
     oled.display();
+    delay(TEXT_SHOW_TIME);
+    Serial.print("instrucrion show end");
 }
 
 // ミニゲーム成功画面表示
@@ -168,6 +189,7 @@ void showSuccess(){
     oled.setCursor(15,20);
     oled.println("OK!");
     oled.display();
+    delay(TEXT_SHOW_TIME);
 }
 
 // ゲームクリア表示
@@ -178,6 +200,7 @@ void showGameClear(){
     oled.setCursor(0,20);
     oled.println("CLEAR!");
     oled.display();
+    delay(TEXT_SHOW_TIME);
 }
 
 // ミニゲーム失敗画面表示
@@ -188,6 +211,7 @@ void showFailed(){
     oled.setCursor(10,20);
     oled.println("MISS");
     oled.display();
+    delay(TEXT_SHOW_TIME);
 }
 
 // ボタン押下ゲーム画面表示
@@ -280,8 +304,9 @@ void showPushGame(ButtonType targetButton, Difficulty difficulty){
 }
 
 // ボタン指定順押下ゲーム画面表示
-void showPushInOrderGame(ButtonType targetButtonInOrder[], Difficulty difficulty, char instruction[]){
+void showPushInOrderGame(ButtonType targetButtonInOrder[], Difficulty difficulty){
     int targetCount = 3;
+    char textTargetButtonInOrder[12] = "\0"; 
     oled.clearDisplay();
 
     oled.setTextSize(TEXTSIZE_MIDDLE);
@@ -304,31 +329,31 @@ void showPushInOrderGame(ButtonType targetButtonInOrder[], Difficulty difficulty
             break;
     }
 
-    instruction[0] = '\0';
+    // instruction[0] = '\0';
 
     for(int i = 0; i < targetCount; i++){
-        targetButtonInOrder[i] = (ButtonType)random(0, 3);
+        // targetButtonInOrder[i] = (ButtonType)random(0, 3);
 
         switch(targetButtonInOrder[i]){
             case BUTTON_LEFT:
-                strcat(instruction, "L");
+                strcat(textTargetButtonInOrder, "L");
                 break;
 
             case BUTTON_CENTER:
-                strcat(instruction, "C");
+                strcat(textTargetButtonInOrder, "C");
                 break;
 
             case BUTTON_RIGHT:
-                strcat(instruction, "R");
+                strcat(textTargetButtonInOrder, "R");
                 break;
         }
 
         if(i != targetCount - 1){
-            strcat(instruction, "->");
+            strcat(textTargetButtonInOrder, "->");
         }
     }
 
-    oled.println(instruction);
+    oled.println(textTargetButtonInOrder);
     oled.display();
 }
 

@@ -68,5 +68,5 @@ int getJoystickX();
 int getJoystickY();
 
 // 測距センサ入力取得
-float getDistance();
+float getDistanceCm();
 

@@ -11,27 +11,33 @@
 // 全体状態管理
 GameState currentState = MENU_INIT;
 
+// メニュー状態管理
+MenuState currentMenuState = MENU_MAIN;
+MainMenuItem menuIndex = MENU_ITEM_EDIT;
+
 // GameManagerへ通知する開始要求
 bool startRequested = false;
 
 // ゲーム設定
-MiniGameType currentGame;
-Difficulty currentDifficulty;
-GameSpeed currentSpeed;
+MiniGameType currentGame = GAME_PUSH;
+Difficulty currentDifficulty = NORMAL;
+GameSpeed currentSpeed = SPEED_NORMAL;
 int currentGameCount = 0;
 
 // 実行予定のゲーム数を保持する
-int targetGameCount = 1;
+int targetGameCount = 5;
 
+// カウントダウン用変数
+int countDown = 3;
 
 // ミニゲーム成功失敗フラグ
-bool successFlag;
-bool failedFlag;
-unsigned long startTime;
-bool timeUpFlag;
+bool successFlag = false;
+bool failedFlag = false;
+unsigned long startTime = 0;
+bool timeUpFlag = false;
 
 // 時間制限
-unsigned long timeLimit;
+unsigned long timeLimit = 0;
 
 // ========================================
 // ボタン状態
@@ -82,35 +88,35 @@ bool prevRightPressed = false;
 ButtonType targetButton;
 
 // PUSH＿INODERゲームのボタン順抽選
-int currentIndex;
-int targetCount;
-int targetOrder[PUSH_ORDER_MAX_COUNT];
+int currentIndex = 0; // 今が何番目か
+int targetCount = 3; // 何回押すか
+ButtonType targetOrder[PUSH_ORDER_MAX_COUNT] = {BUTTON_CENTER};
 
 // JOYSTICK_DOWNゲーム用
-int targetAngle;
-int angleTolerance;
-bool joystickJudged;
+int targetAngle = 0;
+int angleTolerance = 0;
+bool joystickJudged = false;
 
 // DISTANCEゲーム用
-int targetDistance;
-int distanceTolerance;
-unsigned long requiredHoldTime;
-unsigned long accumulatedHoldTime;
-unsigned long lastUpdateTime;
+int targetDistance = 10;
+int distanceTolerance = 10;
+unsigned long requiredHoldTime = 3;
+unsigned long accumulatedHoldTime = 0;
+unsigned long lastUpdateTime = 0;
 // float currentDistanceCm;
 
 // JOYSTICK_ROTATEゲーム用
-int targetRotateCount;
-int completedRotateCount;
-float currentRotateProgress;
-bool rotateInit;
-int currentAngle;
-float lastRotateAngle;
-float accumulatedRotateAngle;
+int targetRotateCount = 5;
+int completedRotateCount = 0;
+float currentRotateProgress = 0;
+bool rotateInit = false;
+int currentAngle = 0;
+float lastRotateAngle = 0;
+float accumulatedRotateAngle = 0;
 
 
 // ゲーム指示
-char instruction[32];
+char instruction[32] = "\0";
 
 
 
@@ -123,6 +129,55 @@ void setup(){
 }
 
 void loop(){
+    updateDisplay(
+        currentState,
+        currentMenuState,
+        currentGame,
+        menuIndex,
+        currentDifficulty,
+        targetGameCount,
+        currentSpeed,
+        countDown,
+        instruction,
+        targetButton,
+        targetOrder,
+        targetDistance,
+        currentDistanceCm,
+        targetAngle,
+        currentAngle,
+        targetRotateCount,
+        completedRotateCount,
+        currentRotateProgress,
+        currentGameCount,
+        millis() - startTime, // 経過時間(elapsed扱い)
+        timeLimit
+        );
+// void updateDisplay(
+//     GameState currentState, 
+//     MenuState currentMenuState, 
+//     MiniGameType currentGame, 
+//     int menuIndex, 
+//     Difficulty difficulty, 
+//     int targetGameCount, 
+//     GameSpeed currentSpeed, 
+//     int count, 
+//     char* instruction,
+//     ButtonType targetButton, //追加
+//     ButtonType targetButtonInOrder[], //追加
+//     int targetDistance, //追加
+//     int currentDistance, //追加
+//     int targetAngle, //追加
+//     int currentAngle,
+//     int targetRotateCount,
+//     int completedCount,
+//     int percent,
+//     int currentGameCount,
+//     unsigned long elapsed,
+//     unsigned long limit
+//     )
+
+    updateInputManager();
+
     switch (currentState)
     {
         case MENU_INIT: // メニュー初期化
@@ -134,27 +189,32 @@ void loop(){
             updateMenu();
             if (startRequested == true)
             {
-                currentState = GAME_INIT;
+                currentState = STATE_COUNTDOWN;
             }            
+            break;
+
+        case STATE_COUNTDOWN: // カウントダウン表示
+            currentState = GAME_INIT;
             break;
 
         case GAME_INIT: // ゲーム開始時の初期化
             startMiniGame(currentGame, currentDifficulty, currentSpeed);
             currentState = STATE_Instruction;
+            // 動作確認用
+            Serial.print("state: GAME_INIT");
+            // delay(500);
             break;
 
         case STATE_Instruction: // ゲーム指示表示
             currentState = STATE_MINIGAME;
+            startTime = millis();
             break;
 
         case STATE_MINIGAME:
             updateMiniGame();
-            if (currentGameCount > targetGameCount)
+            if(successFlag == true)
             {
-                currentState = STATE_GAMECLEAR;
-            }
-            else if(successFlag == true)
-            {
+                currentGameCount++;
                 currentState = STATE_SUCCESS;
             }
             else if (failedFlag == true || timeUpFlag == true)
@@ -168,18 +228,27 @@ void loop(){
             break;
 
         case STATE_SUCCESS:
-            currentState = GAME_INIT;
+            Serial.println("STATE_SUCCESS");
+            if (currentGameCount >= targetGameCount)
+            {
+                currentState = STATE_GAMECLEAR;
+            }
+            else
+            { 
+                currentState = GAME_INIT;
+            }
             break;
 
         case STATE_GAMECLEAR:
-            currentState = GAME_INIT;
+            currentState = MENU_INIT;
             break;
             
         case STATE_GAMEOVER:
-            currentState = GAME_INIT;
+            currentState = MENU_INIT;
             break;
 
         default:
             break;
     }
+    
 }

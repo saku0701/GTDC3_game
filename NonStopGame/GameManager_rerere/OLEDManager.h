@@ -8,6 +8,8 @@ OLEDディスプレイへの表示関数を持つ
 #include "GameManager.h"
 #include "DisplayManager.h"
 
+#define TEXT_SHOW_TIME 2000
+
 // oled制御変数
 extern Adafruit_SSD1306 oled;
 
@@ -21,7 +23,7 @@ void showDifficultyMenu(Difficulty difficulty);
 void showGameCountMenu(int gameCount);
 
 // スピード選択画面を表示する
-void showSpeedMenu(int speedIndex);
+void showSpeedMenu(int currentSpeed);
 
 // カウントダウン表示
 void showCountdown(int count);

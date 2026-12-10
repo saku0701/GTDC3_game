@@ -1,6 +1,6 @@
 /*
-メニューマネージャー
-メニュー状態の管理
+インプットマネージャー
+入力状態の管理
 */
 
 #include "InputManager.h"
@@ -21,7 +21,7 @@ extern bool rightTriggered;
 extern int joystickX;
 extern int joystickY;
 
-extern int currentDistanceCm;
+extern float currentDistanceCm;
 extern unsigned long lastDistanceUpdateTime;
 
 // 測距センサの値を取得して変換
@@ -83,6 +83,12 @@ void initInputManager(){
     centerPressed = digitalRead(BUTTON_CENTER_PIN) == LOW;
     rightPressed = digitalRead(BUTTON_RIGHT_PIN) == LOW;
 
+    // 動作確認(後で消す)
+    Serial.println(leftPressed);
+    Serial.println(centerPressed);
+    Serial.println(rightPressed);
+
+
     // 初期状態での誤操作防止
     previousLeftPressed = leftPressed;
     previousCenterPressed = centerPressed;
@@ -131,6 +137,24 @@ void updateInputManager(){
     if(currentTime - lastDistanceUpdateTime >= DISTANCE_UPDATE_MS){
         currentDistanceCm = readDistanceSensor();
         lastDistanceUpdateTime = currentTime;
+    }
+    // // 動作確認(後で消す)
+    // Serial.println(leftPressed);
+    // Serial.println(centerPressed);
+    // Serial.println(rightPressed);
+    // Serial.println(joystickX);
+    // Serial.println(joystickY);
+    // Serial.println(currentDistanceCm);
+    static unsigned long lastSerialTime = 0;  // 前回シリアル出力した時刻を保存する
+
+    if (millis() - lastSerialTime >= 500) {   // 前回の出力から500ms以上経過したか確認する
+        lastSerialTime = millis();            // 最後に出力した時刻を更新する
+        Serial.println(leftPressed);          // 左ボタンの状態を出力する
+        Serial.println(centerPressed);        // 中央ボタンの状態を出力する
+        Serial.println(rightPressed);         // 右ボタンの状態を出力する
+        Serial.println(joystickX);            // ジョイスティックX座標を出力する
+        Serial.println(joystickY);            // ジョイスティックY座標を出力する
+        Serial.println(currentDistanceCm);    // 測距センサの値を出力する
     }
 }
 

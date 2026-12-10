@@ -38,7 +38,20 @@ void updateDisplay(
     MiniGameType currentGame, 
     int menuIndex, 
     Difficulty difficulty, 
-    int gameCount, 
-    int speedIndex, 
+    int targetGameCount, 
+    GameSpeed currentSpeed, 
     int count, 
-    char* instruction);
+    char* instruction,
+    ButtonType targetButton, //追加
+    ButtonType targetButtonInOrder[], //追加
+    int targetDistance, //追加
+    int currentDistance, //追加
+    int targetAngle, //追加
+    int currentAngle,
+    int targetRotateCount,
+    int completedCount,
+    int percent,
+    int currentGameCount,
+    unsigned long elapsed,
+    unsigned long limit
+    );

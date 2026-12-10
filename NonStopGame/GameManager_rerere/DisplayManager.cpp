@@ -3,21 +3,17 @@
 #include "LCDManager.h"
 #include "OLEDManager.h"
 
-extern bool leftTriggered;
-extern bool centerTriggered;
-extern bool rightTriggered;
-
 // ========================================
 // LCDの前回表示値
 // ========================================
-// 前回表示した現在ゲーム番号
-extern int previousCurrentGame;
+// // 前回表示した現在ゲーム番号
+// extern int previousCurrentGame;
 
-// 前回表示した全ゲーム数
-extern int previousTotalGame;
+// // 前回表示した全ゲーム数
+// extern int previousTotalGame;
 
-// 前回表示した残り時間バーの長さ
-extern int previousRemainingBar;
+// // 前回表示した残り時間バーの長さ
+// extern int previousRemainingBar;
 
 
 // PUSHゲームのボタン抽選用
@@ -110,8 +106,8 @@ void updateDisplay(
     MiniGameType currentGame, 
     int menuIndex, 
     Difficulty difficulty, 
-    int gameCount, 
-    int speedIndex, 
+    int targetGameCount, 
+    GameSpeed currentSpeed, 
     int count, 
     char* instruction,
     ButtonType targetButton, //追加
@@ -120,10 +116,10 @@ void updateDisplay(
     int currentDistance, //追加
     int targetAngle, //追加
     int currentAngle,
-    int targetCount,
+    int targetRotateCount,
     int completedCount,
     int percent,
-    int totalGame,
+    int currentGameCount,
     unsigned long elapsed,
     unsigned long limit
     )
@@ -145,10 +141,10 @@ void updateDisplay(
                     showDifficultyMenu(difficulty);
                     break;
                 case MENU_GAME_COUNT:
-                    showGameCountMenu(gameCount);
+                    showGameCountMenu(targetGameCount);
                     break;
                 case MENU_SPEED:
-                    showSpeedMenu(speedIndex);
+                    showSpeedMenu(currentSpeed);
                     break;
             }
             break;
@@ -181,10 +177,11 @@ void updateDisplay(
                     break;
 
                 case GAME_JOYSTICK_ROTATE:
-                    showJoystickRotateGame(targetCount, completedCount, percent);
+                    showJoystickRotateGame(targetRotateCount, completedCount, percent);
                     break;
             }
-            showGameStatus(currentGame, totalGame, elapsed, limit);
+            showGameStatus(currentGameCount + 1, targetGameCount, elapsed, limit);
+            break;
 
         case STATE_SUCCESS:
             showSuccess();

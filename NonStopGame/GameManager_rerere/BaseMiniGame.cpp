@@ -5,6 +5,8 @@
 
 #include "BaseMiniGame.h"
 
+#define PI 3.1415926535
+
 extern bool previousLeftPressed;
 extern bool previousCenterPressed;
 extern bool previousRightPressed;
@@ -19,9 +21,7 @@ extern int joystickY;
 extern int currentIndex;
 extern Difficulty currentDifficulty;
 extern int targetCount;
-extern int targetOrder[];
-
-extern float accumulatedRotateAngle;
+extern ButtonType targetOrder[];
 
 extern ButtonType targetButton;
 
@@ -36,7 +36,7 @@ extern int distanceTolerance;
 extern unsigned long requiredHoldTime;
 extern unsigned long accumulatedHoldTime;
 extern unsigned long lastUpdateTime;
-// float currentDistanceCm;
+extern float currentDistanceCm;
 
 // JOYSTICK_ROTATEゲーム用
 extern int targetRotateCount;
@@ -49,7 +49,7 @@ extern float accumulatedRotateAngle;
 
 
 // ゲーム指示
-extern char instruction[];
+extern char instruction[32];
 
 // ミニゲーム抽選
 MiniGameType selectMiniGame(void){
@@ -101,23 +101,7 @@ int getRotatePercent(){
 void initPushGame(){
     // ボタン抽選
     targetButton = (ButtonType)random(0, 3);
-
-    // switch (targetButton)
-    // {
-    //     case BUTTON_LEFT:
-    //         targetButton = "L";
-    //         break;
-    //     case BUTTON_CENTER:
-    //         targetButton = "C";
-    //         break;
-    //     case BUTTON_RIGHT:
-    //         targetButton = "R";
-    //         break;
-        
-    //     // default:
-    //     //     targetButton = "C";
-    //     //     break;
-    // }
+    strcpy(instruction, "Push!");
 }
 // 状態更新
 void updatePushGame(){
@@ -165,29 +149,11 @@ void initPushInOrderGame(){
             break;
     }
 
-    instruction[0] = '\0';
-
     for(int i = 0; i < targetCount; i++){
-        targetOrder[i] = random(0, 3);
-
-        switch(targetOrder[i]){
-            case BUTTON_LEFT:
-                strcat(instruction, "L");
-                break;
-
-            case BUTTON_CENTER:
-                strcat(instruction, "C");
-                break;
-
-            case BUTTON_RIGHT:
-                strcat(instruction, "R");
-                break;
-        }
-
-        if(i != targetCount - 1){
-            strcat(instruction, "->");
-        }
+        targetOrder[i] = (ButtonType)random(0, 3);
     }
+
+    strcpy(instruction, "Push in\n order!");
 }
 // 状態更新
 void updatePushInOrderGame(){
@@ -206,9 +172,10 @@ void updatePushInOrderGame(){
         pressedButton = BUTTON_RIGHT;
     }
 
-    previousLeftPressed = leftPressed;
-    previousCenterPressed = centerPressed;
-    previousRightPressed = rightPressed;
+    // inputManagerでやってる
+    // previousLeftPressed = leftPressed;
+    // previousCenterPressed = centerPressed;
+    // previousRightPressed = rightPressed;
 
     if(pressedButton == -1){
         return;
@@ -249,8 +216,9 @@ void initJoystickDownGame(){
             angleTolerance = HARD_ANGLE_TOLERANCE;
             break;
     }
+    strcpy(instruction, "Down\n stick!");
 // デバッグ用
-    sprintf(instruction, "%03d DEG", targetAngle);
+    // sprintf(instruction, "%03d DEG", targetAngle);
 }
 // 状態更新
 void updateJoystickDownGame(){
@@ -262,6 +230,9 @@ void updateJoystickDownGame(){
     if(!isJoystickTilted()){
         return;
     }
+
+    // 角度の更新
+    currentAngle = (int)getJoystickAngle();
 
     // デバッグ用表示
     Serial.print("Target=");
@@ -302,42 +273,11 @@ void initJoystickRotateGame(){
             targetRotateCount = HARD_ROTATE_COUNT;
             break;
     }
-
-    sprintf(instruction, "ROTATE %d", targetRotateCount);
+    strcpy(instruction, "Rotate\n stick!");
+    // sprintf(instruction, "ROTATE %d", targetRotateCount);
 }
 // 状態更新
-void updateJoystickRotateGame();
-/*
-かいてない！！！！！！！！！！
-*/
-
-// 距離維持ゲーム
-// 初期化
-void initDistanceGame(){
-    targetDistance = random(DISTANCE_TARGET_MIN_CM, DISTANCE_TARGET_MAX_CM);
-    distanceTolerance = DISTANCE_TOLERANCE_CM;
-
-    accumulatedHoldTime = 0;
-    lastUpdateTime = millis();
-
-    switch(currentDifficulty){
-        case EASY:
-            requiredHoldTime = EASY_HOLD_TIME;
-            break;
-
-        case NORMAL:
-            requiredHoldTime = NORMAL_HOLD_TIME;
-            break;
-
-        case HARD:
-            requiredHoldTime = HARD_HOLD_TIME;
-            break;
-    }
-
-    sprintf(instruction, "%d cm", targetDistance);
-}
-// 状態更新
-void updateDistanceGame(){
+void updateJoystickRotateGame(){
     if(!isJoystickTilted()){
        return;
     }
@@ -369,7 +309,7 @@ void updateDistanceGame(){
     // 時計回りのみ加算
     if(delta < 0){
         accumulatedRotateAngle += -delta;
-        currentRotateProgress = accumulatedRotateAngle;
+        currentRotateProgress = getRotatePercent();
     }
 
         // 回転完了数を加算
@@ -383,6 +323,56 @@ void updateDistanceGame(){
     }
 
     if(completedRotateCount >= targetRotateCount){
+        successFlag = true;
+    }
+}
+
+
+// 距離維持ゲーム
+// 初期化
+void initDistanceGame(){
+    targetDistance = random(DISTANCE_TARGET_MIN_CM, DISTANCE_TARGET_MAX_CM);
+    distanceTolerance = DISTANCE_TOLERANCE_CM;
+
+    accumulatedHoldTime = 0;
+    lastUpdateTime = millis();
+
+    switch(currentDifficulty){
+        case EASY:
+            requiredHoldTime = EASY_HOLD_TIME;
+            break;
+
+        case NORMAL:
+            requiredHoldTime = NORMAL_HOLD_TIME;
+            break;
+
+        case HARD:
+            requiredHoldTime = HARD_HOLD_TIME;
+            break;
+    }
+    strcpy(instruction, "Keep\n distance!");
+    // sprintf(instruction, "%d cm", targetDistance);/
+}
+// 状態更新
+void updateDistanceGame(){
+    // currentDistanceCm = getDistanceCm();
+    // ここではいらなそう
+
+    float currentDistance = currentDistanceCm;
+
+    unsigned long now = millis();
+
+    if(
+        currentDistance >= targetDistance - distanceTolerance
+        &&
+        currentDistance <= targetDistance + distanceTolerance
+    ){
+        accumulatedHoldTime += (now - lastUpdateTime);
+    }
+
+    lastUpdateTime = now;
+
+    if(accumulatedHoldTime >= requiredHoldTime){
         successFlag = true;
     }
 }

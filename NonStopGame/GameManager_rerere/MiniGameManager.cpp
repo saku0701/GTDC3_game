@@ -30,14 +30,15 @@ void startMiniGame(MiniGameType gameType, Difficulty dificulty, GameSpeed speed)
     // 実行するミニゲームを抽選
     currentGame = selectMiniGame();
 
-    // ゲームクリア判定フラグ
+    // ゲームクリア判定フラグ下ろし
     successFlag = false;
     failedFlag = false;
     timeUpFlag = false;
     joystickJudged = false;
 
     // ゲーム開始時間取得
-    startTime = millis();
+    // ここだとカウントダウンも含んじゃって正確に計測できない
+    // startTime = millis();
 
     // スピード設定に応じて制限時間を決定する
     switch(currentSpeed){
@@ -116,10 +117,10 @@ void updateMiniGame(){
             updateJoystickDownGame();
             break;
         case GAME_DISTANCE_KEEP://距離維持ゲーム
-            updatePushGame();
+            updateDistanceGame();
             break;
         case GAME_JOYSTICK_ROTATE://ボタン押しゲーム
-            updatePushGame();
+            updateJoystickRotateGame();
             break;
     }
 }
